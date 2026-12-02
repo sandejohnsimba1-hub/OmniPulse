@@ -1,8 +1,8 @@
-const KEY_POSTS = "op_v4_posts";
-const KEY_SAVED = "op_v4_saved";
-const KEY_POLL = "op_v4_poll";
-const KEY_THEME = "op_v4_theme";
-const KEY_LANG = "op_v4_lang";
+const KEY_POSTS = "op_v5_posts";
+const KEY_SAVED = "op_v5_saved";
+const KEY_POLL = "op_v5_poll";
+const KEY_THEME = "op_v5_theme";
+const KEY_LANG = "op_v5_lang";
 
 const COPY = {
   en: {
@@ -123,18 +123,19 @@ const SPORTS_DATA = {
   }
 };
 
-// Frequencies (Hz) & beat intervals (ms) for real Web Audio API playback
+// Real audio tracks use `src` (either a local .mp3/.wav file you load from PC or an audio URL).
+// If no `src` is attached yet, clicking "Load File" on any song lets you play the real song file.
 const MUSIC_TRACKS = [
-  { id: 1, title: "Joga Bonito", artist: "AJ Tracey", genre: "hiphop", duration: "2:54", pct: 35, bpmMs: 420, notes: [220, 261.63, 329.63, 293.66, 392] },
-  { id: 2, title: "I Will Never Forget You", artist: "Bensoul", genre: "afro", duration: "3:38", pct: 50, bpmMs: 480, notes: [261.63, 329.63, 392, 440, 392] },
-  { id: 3, title: "Papa Lolo", artist: "Mose Fan Fan", genre: "afro", duration: "4:12", pct: 25, bpmMs: 440, notes: [196, 246.94, 293.66, 329.63, 392] },
-  { id: 4, title: "Pacha Wangu", artist: "Rich Mavoko", genre: "afro", duration: "3:46", pct: 62, bpmMs: 470, notes: [246.94, 293.66, 369.99, 440, 329.63] },
-  { id: 5, title: "Nitachelewa", artist: "Ibraah", genre: "afro", duration: "3:22", pct: 40, bpmMs: 450, notes: [220, 277.18, 329.63, 415.3, 329.63] },
-  { id: 6, title: "Moaners", artist: "K-Trap", genre: "hiphop", duration: "3:05", pct: 70, bpmMs: 390, notes: [146.83, 174.61, 220, 196, 261.63] },
-  { id: 7, title: "Moonlight", artist: "XXXTENTACION", genre: "hiphop", duration: "2:15", pct: 55, bpmMs: 460, notes: [261.63, 311.13, 392, 466.16, 392] },
-  { id: 8, title: "Let Me Down Slowly", artist: "Alec Benjamin", genre: "classics", duration: "2:49", pct: 30, bpmMs: 520, notes: [293.66, 349.23, 440, 392, 349.23] },
-  { id: 9, title: "Hello", artist: "Adele", genre: "classics", duration: "4:55", pct: 48, bpmMs: 540, notes: [220, 261.63, 329.63, 392, 329.63] },
-  { id: 10, title: "They Don't Care About Us", artist: "Michael Jackson", genre: "classics", duration: "4:44", pct: 68, bpmMs: 410, notes: [196, 233.08, 293.66, 349.23, 293.66] }
+  { id: 1, title: "Joga Bonito", artist: "AJ Tracey", genre: "hiphop", duration: "2:54", src: "" },
+  { id: 2, title: "I Will Never Forget You", artist: "Bensoul", genre: "afro", duration: "3:38", src: "" },
+  { id: 3, title: "Papa Lolo", artist: "Mose Fan Fan", genre: "afro", duration: "4:12", src: "" },
+  { id: 4, title: "Pacha Wangu", artist: "Rich Mavoko", genre: "afro", duration: "3:46", src: "" },
+  { id: 5, title: "Nitachelewa", artist: "Ibraah", genre: "afro", duration: "3:22", src: "" },
+  { id: 6, title: "Moaners", artist: "K-Trap", genre: "hiphop", duration: "3:05", src: "" },
+  { id: 7, title: "Moonlight", artist: "XXXTENTACION", genre: "hiphop", duration: "2:15", src: "" },
+  { id: 8, title: "Let Me Down Slowly", artist: "Alec Benjamin", genre: "classics", duration: "2:49", src: "" },
+  { id: 9, title: "Hello", artist: "Adele", genre: "classics", duration: "4:55", src: "" },
+  { id: 10, title: "They Don't Care About Us", artist: "Michael Jackson", genre: "classics", duration: "4:44", src: "" }
 ];
 
 const NEWS_ITEMS = [
@@ -171,8 +172,8 @@ const INITIAL_POSTS = [
     id: 2,
     author: "OmniPulse Sound",
     hub: "music",
-    tag: "10-Track Audio Deck",
-    text: "Turn on sound in Music & Player to hear synth grooves across Afro, Hip-Hop, and Classics, or share your favorite song here.",
+    tag: "Real Audio Deck",
+    text: "Load any .mp3/.wav song from your device in Music & Player to hear the real vocals and beats play.",
     likes: 24,
     replies: []
   }
@@ -203,12 +204,19 @@ let activeLeague = "epl";
 let activeGenre = "all";
 let activeNewsCat = "All";
 let currentTrackId = 1;
-let isPlaying = false;
-let volumeLevel = 0.25;
-let noteIndex = 0;
-let audioCtx = null;
-let synthTimer = null;
+let assignTargetTrackId = null;
 let activeChip = "all";
+
+// Real HTML5 Audio element so songs play actual audio files cleanly
+const audioPlayer = new Audio();
+audioPlayer.volume = 0.7;
+
+const filePicker = document.createElement("input");
+filePicker.type = "file";
+filePicker.accept = "audio/*";
+filePicker.multiple = true;
+filePicker.hidden = true;
+document.body.appendChild(filePicker);
 
 const navLinks = document.querySelectorAll(".nav-link");
 const stageTitle = document.getElementById("stageTitle");
@@ -228,54 +236,6 @@ function saveState() {
   localStorage.setItem(KEY_POSTS, JSON.stringify(posts));
   localStorage.setItem(KEY_SAVED, JSON.stringify(savedIds));
   localStorage.setItem(KEY_POLL, JSON.stringify(pollVotes));
-}
-
-function playSynthNote(freq) {
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    if (!audioCtx) audioCtx = new AudioContextClass();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-
-    const peak = Math.max(0.01, Math.min(0.4, volumeLevel * 0.35));
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.34);
-  } catch {
-    // Ignore audio context restrictions if blocked
-  }
-}
-
-function stopSynthLoop() {
-  if (synthTimer) {
-    clearInterval(synthTimer);
-    synthTimer = null;
-  }
-}
-
-function startSynthLoop() {
-  stopSynthLoop();
-  const track = MUSIC_TRACKS.find((t) => t.id === currentTrackId) || MUSIC_TRACKS[0];
-  const triggerStep = () => {
-    const freq = track.notes[noteIndex % track.notes.length];
-    playSynthNote(freq);
-    noteIndex += 1;
-  };
-  triggerStep();
-  synthTimer = setInterval(triggerStep, track.bpmMs);
 }
 
 function setTheme(mode) {
@@ -309,6 +269,87 @@ function addFeedPost(hub, tag, text) {
   saveState();
   renderStream();
 }
+
+function playTrackById(trackId) {
+  const track = MUSIC_TRACKS.find((t) => t.id === trackId);
+  if (!track) return;
+  currentTrackId = track.id;
+
+  if (!track.src) {
+    assignTargetTrackId = track.id;
+    filePicker.multiple = false;
+    filePicker.click();
+    return;
+  }
+
+  if (audioPlayer.src !== track.src) {
+    audioPlayer.src = track.src;
+  }
+  audioPlayer.play().catch(() => {});
+  renderMusicStage();
+}
+
+filePicker.addEventListener("change", (e) => {
+  const files = [...(e.target.files || [])];
+  if (files.length === 0) {
+    assignTargetTrackId = null;
+    return;
+  }
+
+  if (assignTargetTrackId !== null) {
+    const target = MUSIC_TRACKS.find((t) => t.id === assignTargetTrackId);
+    if (target) {
+      target.src = URL.createObjectURL(files[0]);
+      currentTrackId = target.id;
+      audioPlayer.src = target.src;
+      audioPlayer.play().catch(() => {});
+    }
+    assignTargetTrackId = null;
+  } else {
+    files.forEach((f, i) => {
+      const cleanName = f.name.replace(/\.[^/.]+$/, "");
+      MUSIC_TRACKS.push({
+        id: Date.now() + i,
+        title: cleanName,
+        artist: "Local Audio File",
+        genre: "all",
+        duration: "Audio",
+        src: URL.createObjectURL(f)
+      });
+    });
+    const lastAdded = MUSIC_TRACKS[MUSIC_TRACKS.length - 1];
+    if (lastAdded) {
+      currentTrackId = lastAdded.id;
+      audioPlayer.src = lastAdded.src;
+      audioPlayer.play().catch(() => {});
+    }
+  }
+
+  filePicker.value = "";
+  renderMusicStage();
+});
+
+audioPlayer.addEventListener("play", () => {
+  if (activeView === "music") renderMusicStage();
+});
+audioPlayer.addEventListener("pause", () => {
+  if (activeView === "music") renderMusicStage();
+});
+audioPlayer.addEventListener("timeupdate", () => {
+  const fill = document.getElementById("audioProgressFill");
+  if (!fill || !audioPlayer.duration) return;
+  const pct = Math.min(100, Math.round((audioPlayer.currentTime / audioPlayer.duration) * 100));
+  fill.style.width = `${pct}%`;
+});
+audioPlayer.addEventListener("ended", () => {
+  const idx = MUSIC_TRACKS.findIndex((t) => t.id === currentTrackId);
+  const next = MUSIC_TRACKS[(idx + 1) % MUSIC_TRACKS.length];
+  if (next && next.src) {
+    playTrackById(next.id);
+  } else {
+    renderMusicStage();
+  }
+});
 
 function renderSportsStage() {
   const league = SPORTS_DATA[activeLeague] || SPORTS_DATA.epl;
@@ -388,12 +429,13 @@ function renderSportsStage() {
 
 function renderMusicStage() {
   const activeTrack = MUSIC_TRACKS.find((t) => t.id === currentTrackId) || MUSIC_TRACKS[0];
+  const isPlayingReal = !audioPlayer.paused && !audioPlayer.ended;
   const visibleTracks =
     activeGenre === "all" ? MUSIC_TRACKS : MUSIC_TRACKS.filter((t) => t.genre === activeGenre);
 
   hubStage.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-      <h2>🎧 Music Queue &amp; Synth Deck (${MUSIC_TRACKS.length} Tracks)</h2>
+      <h2>🎧 Music Player &amp; Queue (${MUSIC_TRACKS.length} Tracks)</h2>
       <div class="subbar" style="margin:0;">
         <button type="button" class="subtab ${activeGenre === "all" ? "active" : ""}" data-genre="all">All (${MUSIC_TRACKS.length})</button>
         <button type="button" class="subtab ${activeGenre === "afro" ? "active" : ""}" data-genre="afro">Afro &amp; East Africa</button>
@@ -405,24 +447,27 @@ function renderMusicStage() {
     <div class="player-deck" style="margin-top:0.85rem;">
       <div class="player-top">
         <div>
-          <small style="color:var(--spotify); font-weight:700;">${isPlaying ? "🔊 AUDIO PLAYING" : "READY TO PLAY SOUND"}</small>
+          <small style="color:var(--spotify); font-weight:700;">
+            ${activeTrack.src ? (isPlayingReal ? "🔊 PLAYING REAL AUDIO" : "PAUSED") : "NO AUDIO FILE LINKED YET — CLICK LOAD FILE"}
+          </small>
           <h3 style="font-size:1rem;">${activeTrack.title} — ${activeTrack.artist}</h3>
-          <small style="color:var(--muted);">Duration: ${activeTrack.duration} • Genre: ${activeTrack.genre.toUpperCase()}</small>
+          <small style="color:var(--muted);">Duration: ${activeTrack.duration}</small>
         </div>
         <div class="player-controls-row">
-          <button type="button" class="btn-outline-sm" id="prevTrackBtn">⏮ Prev</button>
-          <button type="button" class="btn-spotify" id="togglePlayBtn">${isPlaying ? "❚❚ Pause Sound" : "▶ Play Sound"}</button>
-          <button type="button" class="btn-outline-sm" id="nextTrackBtn">Next ⏭</button>
+          <button type="button" class="btn-outline-sm" id="addLocalFilesBtn">+ Add Songs (.mp3/.wav)</button>
+          <button type="button" class="btn-spotify" id="mainPlayPauseBtn">
+            ${isPlayingReal ? "❚❚ Pause" : "▶ Play"}
+          </button>
           <button type="button" class="btn-outline-sm" id="shareTrackBtn">Share</button>
         </div>
       </div>
       <div class="player-controls-row">
         <div class="progress-track" style="flex:1; min-width:180px;">
-          <div class="progress-fill" style="width:${activeTrack.pct}%;"></div>
+          <div id="audioProgressFill" class="progress-fill" style="width:0%;"></div>
         </div>
         <label class="vol-wrap">
           <span>Vol</span>
-          <input type="range" id="volSlider" min="0" max="100" value="${Math.round(volumeLevel * 100)}" />
+          <input type="range" id="volSlider" min="0" max="100" value="${Math.round(audioPlayer.volume * 100)}" />
         </label>
       </div>
     </div>
@@ -435,10 +480,16 @@ function renderMusicStage() {
             <div>
               <strong>${t.title}</strong>
               <span style="color:var(--muted); font-size:0.82rem;"> • ${t.artist} (${t.duration})</span>
+              <span style="color:${t.src ? "var(--spotify)" : "var(--muted)"}; font-size:0.74rem; margin-left:0.35rem;">
+                ${t.src ? "[Audio Ready]" : "[No File]"}
+              </span>
             </div>
-            <button type="button" class="btn-mini" data-select-track="${t.id}">
-              ${t.id === currentTrackId && isPlaying ? "🔊 Playing" : "▶ Play"}
-            </button>
+            <div class="track-actions">
+              <button type="button" class="btn-mini" data-pick-for="${t.id}">Load File</button>
+              <button type="button" class="btn-mini" data-play-track="${t.id}">
+                ${t.id === currentTrackId && isPlayingReal ? "🔊 Playing" : "▶ Play"}
+              </button>
+            </div>
           </div>
         `
         )
@@ -453,33 +504,29 @@ function renderMusicStage() {
     });
   });
 
-  document.getElementById("togglePlayBtn").addEventListener("click", () => {
-    isPlaying = !isPlaying;
-    if (isPlaying) startSynthLoop();
-    else stopSynthLoop();
-    renderMusicStage();
+  document.getElementById("addLocalFilesBtn").addEventListener("click", () => {
+    assignTargetTrackId = null;
+    filePicker.multiple = true;
+    filePicker.click();
   });
 
-  document.getElementById("prevTrackBtn").addEventListener("click", () => {
-    const idx = MUSIC_TRACKS.findIndex((t) => t.id === currentTrackId);
-    const prevIdx = (idx - 1 + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
-    currentTrackId = MUSIC_TRACKS[prevIdx].id;
-    noteIndex = 0;
-    if (isPlaying) startSynthLoop();
-    renderMusicStage();
-  });
-
-  document.getElementById("nextTrackBtn").addEventListener("click", () => {
-    const idx = MUSIC_TRACKS.findIndex((t) => t.id === currentTrackId);
-    const nextIdx = (idx + 1) % MUSIC_TRACKS.length;
-    currentTrackId = MUSIC_TRACKS[nextIdx].id;
-    noteIndex = 0;
-    if (isPlaying) startSynthLoop();
+  document.getElementById("mainPlayPauseBtn").addEventListener("click", () => {
+    if (!activeTrack.src) {
+      assignTargetTrackId = activeTrack.id;
+      filePicker.multiple = false;
+      filePicker.click();
+      return;
+    }
+    if (audioPlayer.paused) {
+      audioPlayer.play().catch(() => {});
+    } else {
+      audioPlayer.pause();
+    }
     renderMusicStage();
   });
 
   document.getElementById("volSlider").addEventListener("input", (e) => {
-    volumeLevel = Number(e.target.value) / 100;
+    audioPlayer.volume = Number(e.target.value) / 100;
   });
 
   document.getElementById("shareTrackBtn").addEventListener("click", () => {
@@ -487,13 +534,17 @@ function renderMusicStage() {
     postsStream.scrollIntoView({ behavior: "smooth" });
   });
 
-  hubStage.querySelectorAll("[data-select-track]").forEach((btn) => {
+  hubStage.querySelectorAll("[data-pick-for]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      currentTrackId = Number(btn.dataset.selectTrack);
-      isPlaying = true;
-      noteIndex = 0;
-      startSynthLoop();
-      renderMusicStage();
+      assignTargetTrackId = Number(btn.dataset.pickFor);
+      filePicker.multiple = false;
+      filePicker.click();
+    });
+  });
+
+  hubStage.querySelectorAll("[data-play-track]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playTrackById(Number(btn.dataset.playTrack));
     });
   });
 }
