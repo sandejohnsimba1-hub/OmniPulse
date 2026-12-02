@@ -1,8 +1,8 @@
-const KEY_POSTS = "op_v5_posts";
-const KEY_SAVED = "op_v5_saved";
-const KEY_POLL = "op_v5_poll";
-const KEY_THEME = "op_v5_theme";
-const KEY_LANG = "op_v5_lang";
+const KEY_POSTS = "op_v6_posts";
+const KEY_SAVED = "op_v6_saved";
+const KEY_POLL = "op_v6_poll";
+const KEY_THEME = "op_v6_theme";
+const KEY_LANG = "op_v6_lang";
 
 const COPY = {
   en: {
@@ -123,19 +123,97 @@ const SPORTS_DATA = {
   }
 };
 
-// Real audio tracks use `src` (either a local .mp3/.wav file you load from PC or an audio URL).
-// If no `src` is attached yet, clicking "Load File" on any song lets you play the real song file.
 const MUSIC_TRACKS = [
-  { id: 1, title: "Joga Bonito", artist: "AJ Tracey", genre: "hiphop", duration: "2:54", src: "" },
-  { id: 2, title: "I Will Never Forget You", artist: "Bensoul", genre: "afro", duration: "3:38", src: "" },
-  { id: 3, title: "Papa Lolo", artist: "Mose Fan Fan", genre: "afro", duration: "4:12", src: "" },
-  { id: 4, title: "Pacha Wangu", artist: "Rich Mavoko", genre: "afro", duration: "3:46", src: "" },
-  { id: 5, title: "Nitachelewa", artist: "Ibraah", genre: "afro", duration: "3:22", src: "" },
-  { id: 6, title: "Moaners", artist: "K-Trap", genre: "hiphop", duration: "3:05", src: "" },
-  { id: 7, title: "Moonlight", artist: "XXXTENTACION", genre: "hiphop", duration: "2:15", src: "" },
-  { id: 8, title: "Let Me Down Slowly", artist: "Alec Benjamin", genre: "classics", duration: "2:49", src: "" },
-  { id: 9, title: "Hello", artist: "Adele", genre: "classics", duration: "4:55", src: "" },
-  { id: 10, title: "They Don't Care About Us", artist: "Michael Jackson", genre: "classics", duration: "4:44", src: "" }
+  {
+    id: 1,
+    title: "Joga Bonito",
+    artist: "AJ Tracey",
+    genre: "hiphop",
+    duration: "3:23",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=Zkfi49Voabo"
+  },
+  {
+    id: 2,
+    title: "I Will Never Forget You (Forget You)",
+    artist: "Bensoul",
+    genre: "afro",
+    duration: "4:22",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=jn4hS0X1Apw"
+  },
+  {
+    id: 3,
+    title: "Papa Lolo",
+    artist: "Mose Fan Fan",
+    genre: "afro",
+    duration: "4:12",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=0L0FbItE-vs"
+  },
+  {
+    id: 4,
+    title: "Pacha Wangu",
+    artist: "Rich Mavoko",
+    genre: "afro",
+    duration: "3:27",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=C9LDCMW1JjQ"
+  },
+  {
+    id: 5,
+    title: "Nitachelewa",
+    artist: "Ibraah",
+    genre: "afro",
+    duration: "3:28",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=5OwFhc_gvf0"
+  },
+  {
+    id: 6,
+    title: "Moaners / Manners",
+    artist: "K-Trap",
+    genre: "hiphop",
+    duration: "3:05",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=8mPQJwKog2M"
+  },
+  {
+    id: 7,
+    title: "Moonlight",
+    artist: "XXXTENTACION",
+    genre: "hiphop",
+    duration: "2:15",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=ic9KOmxNrDc"
+  },
+  {
+    id: 8,
+    title: "Let Me Down Slowly",
+    artist: "Alec Benjamin",
+    genre: "classics",
+    duration: "2:49",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=ml3vTanQPW4"
+  },
+  {
+    id: 9,
+    title: "Hello",
+    artist: "Adele",
+    genre: "classics",
+    duration: "4:55",
+    src: "",
+    watchUrl: "https://en.wikipedia.org/wiki/Hello_(Adele_song)"
+  },
+  {
+    id: 10,
+    title: "They Don't Care About Us",
+    artist: "Michael Jackson",
+    genre: "classics",
+    duration: "4:44",
+    src: "",
+    watchUrl: "https://www.youtube.com/watch?v=UM-DCXkh70w"
+  }
 ];
 
 const NEWS_ITEMS = [
@@ -172,8 +250,8 @@ const INITIAL_POSTS = [
     id: 2,
     author: "OmniPulse Sound",
     hub: "music",
-    tag: "Real Audio Deck",
-    text: "Load any .mp3/.wav song from your device in Music & Player to hear the real vocals and beats play.",
+    tag: "Music & Player",
+    text: "Load a local .mp3/.wav file, paste a direct audio URL, or open the official song link right from the queue.",
     likes: 24,
     replies: []
   }
@@ -207,9 +285,8 @@ let currentTrackId = 1;
 let assignTargetTrackId = null;
 let activeChip = "all";
 
-// Real HTML5 Audio element so songs play actual audio files cleanly
 const audioPlayer = new Audio();
-audioPlayer.volume = 0.7;
+audioPlayer.volume = 0.75;
 
 const filePicker = document.createElement("input");
 filePicker.type = "file";
@@ -314,7 +391,8 @@ filePicker.addEventListener("change", (e) => {
         artist: "Local Audio File",
         genre: "all",
         duration: "Audio",
-        src: URL.createObjectURL(f)
+        src: URL.createObjectURL(f),
+        watchUrl: ""
       });
     });
     const lastAdded = MUSIC_TRACKS[MUSIC_TRACKS.length - 1];
@@ -448,17 +526,22 @@ function renderMusicStage() {
       <div class="player-top">
         <div>
           <small style="color:var(--spotify); font-weight:700;">
-            ${activeTrack.src ? (isPlayingReal ? "🔊 PLAYING REAL AUDIO" : "PAUSED") : "NO AUDIO FILE LINKED YET — CLICK LOAD FILE"}
+            ${activeTrack.src ? (isPlayingReal ? "🔊 PLAYING AUDIO" : "PAUSED") : "NO DIRECT AUDIO FILE YET — LOAD FILE OR PASTE URL"}
           </small>
           <h3 style="font-size:1rem;">${activeTrack.title} — ${activeTrack.artist}</h3>
           <small style="color:var(--muted);">Duration: ${activeTrack.duration}</small>
         </div>
         <div class="player-controls-row">
-          <button type="button" class="btn-outline-sm" id="addLocalFilesBtn">+ Add Songs (.mp3/.wav)</button>
+          <button type="button" class="btn-outline-sm" id="addLocalFilesBtn">+ Add Songs</button>
+          <button type="button" class="btn-outline-sm" id="setUrlBtn">Paste Audio URL</button>
           <button type="button" class="btn-spotify" id="mainPlayPauseBtn">
             ${isPlayingReal ? "❚❚ Pause" : "▶ Play"}
           </button>
-          <button type="button" class="btn-outline-sm" id="shareTrackBtn">Share</button>
+          ${
+            activeTrack.watchUrl
+              ? `<a class="btn-outline-sm" style="text-decoration:none;" href="${activeTrack.watchUrl}" target="_blank" rel="noopener noreferrer">Open Song Link ↗</a>`
+              : ""
+          }
         </div>
       </div>
       <div class="player-controls-row">
@@ -481,10 +564,15 @@ function renderMusicStage() {
               <strong>${t.title}</strong>
               <span style="color:var(--muted); font-size:0.82rem;"> • ${t.artist} (${t.duration})</span>
               <span style="color:${t.src ? "var(--spotify)" : "var(--muted)"}; font-size:0.74rem; margin-left:0.35rem;">
-                ${t.src ? "[Audio Ready]" : "[No File]"}
+                ${t.src ? "[Audio Ready]" : "[No Direct Audio]"}
               </span>
             </div>
             <div class="track-actions">
+              ${
+                t.watchUrl
+                  ? `<a class="btn-mini" style="text-decoration:none;" href="${t.watchUrl}" target="_blank" rel="noopener noreferrer">Watch/Listen ↗</a>`
+                  : ""
+              }
               <button type="button" class="btn-mini" data-pick-for="${t.id}">Load File</button>
               <button type="button" class="btn-mini" data-play-track="${t.id}">
                 ${t.id === currentTrackId && isPlayingReal ? "🔊 Playing" : "▶ Play"}
@@ -510,6 +598,16 @@ function renderMusicStage() {
     filePicker.click();
   });
 
+  document.getElementById("setUrlBtn").addEventListener("click", () => {
+    const url = prompt(`Paste a direct audio URL (.mp3 / .ogg / stream) for "${activeTrack.title}":`, activeTrack.src || "");
+    if (url && url.trim()) {
+      activeTrack.src = url.trim();
+      audioPlayer.src = activeTrack.src;
+      audioPlayer.play().catch(() => {});
+      renderMusicStage();
+    }
+  });
+
   document.getElementById("mainPlayPauseBtn").addEventListener("click", () => {
     if (!activeTrack.src) {
       assignTargetTrackId = activeTrack.id;
@@ -527,11 +625,6 @@ function renderMusicStage() {
 
   document.getElementById("volSlider").addEventListener("input", (e) => {
     audioPlayer.volume = Number(e.target.value) / 100;
-  });
-
-  document.getElementById("shareTrackBtn").addEventListener("click", () => {
-    addFeedPost("music", activeTrack.artist, `Queue pick: "${activeTrack.title}" by ${activeTrack.artist} (${activeTrack.duration}).`);
-    postsStream.scrollIntoView({ behavior: "smooth" });
   });
 
   hubStage.querySelectorAll("[data-pick-for]").forEach((btn) => {
