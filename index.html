@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>OmniPulse | Sports, Music, News, Entertainment, AI &amp; Social</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Navigation Rail -->
+    <aside class="left-rail" aria-label="Main Navigation">
+      <div class="brand-box">
+        <div class="logo-badge">OP</div>
+        <div>
+          <span class="brand-title">OmniPulse</span>
+          <span class="brand-sub" data-i18n="brandSub">Live Culture &amp; AI</span>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-link active" data-view="stream" type="button">
+          <span data-i18n="navStream">Pulse Stream</span>
+        </button>
+        <button class="nav-link" data-view="sports" type="button">
+          <span data-i18n="navSports">Sports &amp; Tables</span>
+        </button>
+        <button class="nav-link" data-view="music" type="button">
+          <span data-i18n="navMusic">Music &amp; Player</span>
+        </button>
+        <button class="nav-link" data-view="news" type="button">
+          <span data-i18n="navNews">Breaking News</span>
+        </button>
+        <button class="nav-link" data-view="entertainment" type="button">
+          <span data-i18n="navEntertainment">Entertainment</span>
+        </button>
+        <button class="nav-link" data-view="ai" type="button">
+          <span data-i18n="navAi">AI Studio</span>
+        </button>
+        <button class="nav-link" data-view="saved" type="button">
+          <span data-i18n="navSaved">Saved</span>
+          <span class="count-pill" id="savedCountPill">0</span>
+        </button>
+      </nav>
+
+      <!-- Publisher / Creator Card (Image slot: assets/creator.jpg) -->
+      <div class="profile-box">
+        <div class="profile-row">
+          <img
+            src="assets/creator.jpg"
+            alt="Madimwa John Sande"
+            class="avatar-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <div class="avatar-initials" aria-hidden="true">MS</div>
+          <div class="profile-text">
+            <strong>Madimwa John Sande</strong>
+            <small data-i18n="creatorRole">Founder &amp; Architect</small>
+            <small>Moi University • Dec 2, 2026</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-controls">
+        <select id="langSelect" aria-label="Language Selector">
+          <option value="en">English (EN)</option>
+          <option value="sw">Kiswahili (SW)</option>
+          <option value="fr">Français (FR)</option>
+          <option value="es">Español (ES)</option>
+        </select>
+        <button id="themeToggle" class="btn-outline-sm" type="button">☀️ Light</button>
+      </div>
+    </aside>
+
+    <!-- Center Feed & Hub Stage -->
+    <main class="center-stage">
+      <header class="stage-header">
+        <div>
+          <h1 id="stageTitle" data-i18n="stageTitle">Pulse Stream</h1>
+          <p id="stageSubtitle" data-i18n="stageSubtitle">Sports fixtures &amp; tables, music queue, news, entertainment, AI, and live discussions.</p>
+        </div>
+        <div class="search-wrap">
+          <input type="search" id="globalSearch" placeholder="Search posts, teams, artists..." aria-label="Search" />
+        </div>
+      </header>
+
+      <!-- Rich Hub Stage (Sports / Music / News / Entertainment / AI) -->
+      <section id="hubStage" class="hub-stage"></section>
+
+      <!-- Social Post Composer -->
+      <section class="composer-box">
+        <form id="composerForm">
+          <div class="composer-top">
+            <input type="text" id="authorName" placeholder="Your display name" required />
+            <select id="postHub" aria-label="Post Category">
+              <option value="sports">Sports</option>
+              <option value="music">Music</option>
+              <option value="news">News</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="ai">AI</option>
+            </select>
+            <input type="text" id="postTag" placeholder="Team / Artist / Topic tag" />
+          </div>
+          <textarea id="postText" rows="2" placeholder="Share match reactions, song picks, headlines, movie/game takes, or AI prompts..." required></textarea>
+          <div class="composer-bottom">
+            <div class="hub-chips" id="quickHubFilter">
+              <button type="button" class="filter-chip active" data-filter="all">All</button>
+              <button type="button" class="filter-chip" data-filter="sports">Sports</button>
+              <button type="button" class="filter-chip" data-filter="music">Music</button>
+              <button type="button" class="filter-chip" data-filter="news">News</button>
+              <button type="button" class="filter-chip" data-filter="entertainment">Entertainment</button>
+              <button type="button" class="filter-chip" data-filter="ai">AI</button>
+            </div>
+            <button type="submit" class="btn-primary-sm" data-i18n="postBtn">Post</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Posts Stream -->
+      <section id="postsStream" class="posts-stream"></section>
+
+      <footer class="stage-footer">
+        <span>© 2026 Madimwa John Sande. All rights reserved.</span>
+      </footer>
+    </main>
+
+    <!-- Right Discovery Rail: Live Poll + Trending Topics -->
+    <aside class="right-rail" aria-label="Trending and Polls">
+      <section class="widget-box">
+        <span class="widget-kicker" data-i18n="pollKicker">COMMUNITY POLL</span>
+        <h2 data-i18n="pollQuestion">Which hub are you tuning into most today?</h2>
+        <div id="pollOptions" class="poll-list"></div>
+      </section>
+
+      <section class="widget-box">
+        <span class="widget-kicker" data-i18n="trendKicker">TRENDING NOW</span>
+        <h2 data-i18n="trendTitle">Hot Topics</h2>
+        <div id="trendList" class="trend-tags"></div>
+      </section>
+
+      <section class="widget-box">
+        <span class="widget-kicker">HUB SNAPSHOT</span>
+        <h2>Quick Switch</h2>
+        <div class="quick-links">
+          <button type="button" class="btn-mini" data-quick-view="sports">⚽ Match Center &amp; Standings</button>
+          <button type="button" class="btn-mini" data-quick-view="music">🎧 Music Queue &amp; Player</button>
+          <button type="button" class="btn-mini" data-quick-view="ai">⚡ AI Prompt Studio</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
