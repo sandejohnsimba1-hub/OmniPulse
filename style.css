@@ -228,6 +228,13 @@ textarea {
   width: 100%;
 }
 
+input[type="range"] {
+  padding: 0;
+  background: transparent;
+  border: none;
+  accent-color: var(--spotify);
+}
+
 select:focus,
 input:focus,
 textarea:focus {
@@ -443,6 +450,23 @@ table.standings-table {
   flex-wrap: wrap;
 }
 
+.player-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.vol-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  min-width: 140px;
+}
+
 .progress-track {
   width: 100%;
   height: 6px;
@@ -482,7 +506,7 @@ table.standings-table {
 /* Editorial Cards & AI */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.75rem;
 }
 
